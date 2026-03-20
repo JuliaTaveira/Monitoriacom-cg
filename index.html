@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoria Comercial · China Gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0d0f14;
+  --surface: #14161d;
+  --surface2: #1c1f29;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --red: #e84545;
+  --red-dim: rgba(232,69,69,0.15);
+  --red-glow: rgba(232,69,69,0.3);
+  --text: #e8e6df;
+  --text-muted: #6b7280;
+  --text-dim: #9ca3af;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --blue: #60a5fa;
+  --mono: 'DM Mono', monospace;
+  --sans: 'Sora', sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 20px 0;
+  margin-bottom: 48px;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--red);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600; color: #fff;
+  font-family: var(--mono);
+}
+.logo-text { font-size: 13px; font-weight: 500; color: var(--text-dim); letter-spacing: 0.05em; text-transform: uppercase; }
+.status-dot {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-family: var(--mono); color: var(--text-muted);
+}
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-muted);
+  transition: background 0.3s;
+}
+.dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.dot.err { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+/* Hero */
+.hero { margin-bottom: 48px; }
+.hero h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.hero h1 span { color: var(--red); font-weight: 600; }
+.hero p { font-size: 15px; color: var(--text-muted); line-height: 1.7; max-width: 560px; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 28px;
+  width: fit-content;
+}
+.tab {
+  padding: 8px 20px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-muted);
+  border: none;
+  background: transparent;
+  font-family: var(--sans);
+  letter-spacing: 0.01em;
+}
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+
+/* Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  margin-bottom: 20px;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--border2); }
+
+.card-label {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+}
+
+/* Form elements */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+.form-group input, .form-group select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text);
+  font-family: var(--sans);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--red); }
+.form-group select option { background: var(--surface); }
+
+/* Upload zone */
+.upload-zone {
+  border: 1.5px dashed var(--border2);
+  border-radius: 10px;
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  margin-bottom: 16px;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--red);
+  background: var(--red-dim);
+}
+.upload-zone input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.upload-icon { font-size: 28px; margin-bottom: 10px; opacity: 0.5; }
+.upload-text { font-size: 14px; color: var(--text-dim); }
+.upload-text strong { color: var(--text); font-weight: 500; }
+.upload-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; font-family: var(--mono); }
+.file-selected { color: var(--green); font-size: 13px; margin-top: 8px; display: none; }
+
+/* Textarea */
+.textarea-conversa {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 13px;
+  color: var(--text);
+  font-family: var(--mono);
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 280px;
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 16px;
+}
+.textarea-conversa:focus { border-color: var(--red); }
+.textarea-conversa::placeholder { color: var(--text-muted); }
+
+/* Button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.01em;
+}
+.btn:hover { background: #c73939; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text-dim);
+}
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+/* Progress */
+.progress-wrap { display: none; margin-bottom: 20px; }
+.progress-label {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+.progress-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--red);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.4s;
+  box-shadow: 0 0 8px var(--red-glow);
+}
+
+/* Result card */
+.result-card { display: none; }
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.result-title { font-size: 14px; font-weight: 500; }
+.badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.badge-green { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+.badge-amber { background: rgba(251,191,36,0.15); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+.badge-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(232,69,69,0.2); }
+
+.nota-display {
+  text-align: center;
+  padding: 28px;
+  background: var(--surface2);
+  border-radius: 10px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+}
+.nota-num {
+  font-size: 72px;
+  font-weight: 600;
+  line-height: 1;
+  font-family: var(--mono);
+  margin-bottom: 6px;
+}
+.nota-num.excelente { color: var(--green); }
+.nota-num.regular { color: var(--amber); }
+.nota-num.abaixo { color: var(--red); }
+.nota-class { font-size: 13px; color: var(--text-muted); font-family: var(--mono); }
+
+.fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.field-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.field-key { font-size: 10px; font-family: var(--mono); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.field-val { font-size: 13px; color: var(--text); }
+.field-val.sim { color: var(--green); }
+.field-val.nao { color: var(--red); }
+
+.deducoes-list { }
+.deducao-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.deducao-item:last-child { border-bottom: none; }
+.deducao-label { color: var(--text-dim); }
+.deducao-val { font-family: var(--mono); font-size: 12px; }
+.deducao-val.zero { color: var(--text-muted); }
+.deducao-val.neg { color: var(--red); }
+
+.avaliacao-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+
+/* Erro */
+.error-box {
+  background: var(--red-dim);
+  border: 1px solid rgba(232,69,69,0.25);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--red);
+  margin-top: 12px;
+  display: none;
+  font-family: var(--mono);
+}
+
+/* Panel visibility */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Log de lote */
+.lote-log {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  margin-top: 12px;
+  display: none;
+}
+.log-line { padding: 2px 0; }
+.log-line.ok { color: var(--green); }
+.log-line.err { color: var(--red); }
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 40px 0;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 60px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">CG</div>
+        <span class="logo-text">Monitoria Comercial · IA</span>
+      </div>
+      <div class="status-dot">
+        <div class="dot" id="statusDot"></div>
+        <span id="statusText">verificando…</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <div class="hero">
+      <h1>Avaliação <span>automática</span><br>de atendimentos</h1>
+      <p>Cole o histórico de uma conversa ou envie uma planilha em lote. A IA analisa cada atendimento, preenche todos os campos da monitoria e calcula a nota com base no processo comercial da China Gate.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('individual')">Atendimento individual</button>
+      <button class="tab" onclick="switchTab('lote')">Envio em lote (.xlsx)</button>
+    </div>
+
+    <!-- PAINEL INDIVIDUAL -->
+    <div class="panel active" id="panel-individual">
+
+      <div class="card">
+        <div class="card-label">Informações do ciclo</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Semanas</label>
+            <input type="text" id="semanas" placeholder="ex: 61/62" />
+          </div>
+          <div class="form-group">
+            <label>Avaliador(a)</label>
+            <input type="text" id="avaliador" placeholder="ex: Kamilly Viana" />
+          </div>
+        </div>
+        <div class="card-label" style="margin-top:4px">Histórico do atendimento</div>
+        <textarea class="textarea-conversa" id="conversaTexto"
+          placeholder="Cole aqui o histórico completo da conversa do WhatsApp Business / SalesForce.
+
+Inclua timestamps, nome do consultor, mensagens do cliente e do consultor, datas de ação no SF, proposta enviada, status de pagamento...
+
+Quanto mais informação, mais precisa será a análise."></textarea>
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <button class="btn" onclick="analisarTexto()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            Analisar com IA
+          </button>
+          <button class="btn btn-ghost" onclick="limparIndividual()">Limpar</button>
+        </div>
+        <div class="error-box" id="errorIndividual"></div>
+      </div>
+
+      <!-- Progress individual -->
+      <div class="progress-wrap" id="progressIndividual">
+        <div class="progress-label">
+          <span>Analisando atendimento…</span>
+          <span id="progressPct">–</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFillInd"></div></div>
+      </div>
+
+      <!-- Resultado individual -->
+      <div class="result-card" id="resultIndividual">
+        <div class="card">
+          <div class="result-header">
+            <span class="result-title">Resultado da análise</span>
+            <span class="badge" id="badgeClassif"></span>
+          </div>
+
+          <div class="nota-display">
+            <div class="nota-num" id="notaNum">–</div>
+            <div class="nota-class" id="notaClass">–</div>
+          </div>
+
+          <div class="card-label">Campos preenchidos</div>
+          <div class="fields-grid" id="fieldsGrid"></div>
+
+          <div class="card-label" style="margin-top:8px">Deduções aplicadas</div>
+          <div class="deducoes-list" id="deducoesList"></div>
+
+          <div class="card-label" style="margin-top:20px">Avaliação qualitativa</div>
+          <div class="avaliacao-box" id="avaliacaoBox"></div>
+
+          <button class="btn" onclick="baixarResultadoIndividual()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar planilha (.xlsx)
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PAINEL LOTE -->
+    <div class="panel" id="panel-lote">
+
+      <div class="card">
+        <div class="card-label">Informações do ciclo</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Semanas</label>
+            <input type="text" id="semanasLote" placeholder="ex: 61/62" />
+          </div>
+          <div class="form-group">
+            <label>Avaliador(a)</label>
+            <input type="text" id="avaliadorLote" placeholder="ex: Kamilly Viana" />
+          </div>
+        </div>
+
+        <div class="card-label" style="margin-top:4px">Planilha de entrada</div>
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="onFileSelect(event)">
+          <div class="upload-icon">📊</div>
+          <div class="upload-text"><strong>Clique para selecionar</strong> ou arraste o arquivo aqui</div>
+          <div class="upload-hint">.xlsx · .xls · .csv — cada linha = um atendimento</div>
+        </div>
+        <div class="file-selected" id="fileSelected"></div>
+
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px;font-size:12px;color:var(--text-muted);line-height:1.7;">
+          <strong style="color:var(--text-dim);font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;">Como estruturar a planilha</strong><br><br>
+          A planilha deve ter <strong style="color:var(--text)">uma linha por atendimento</strong>. Cada coluna pode representar um campo: texto da conversa, nome do consultor, ticket, data, etc.<br><br>
+          Coluna sugerida principal: <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-family:var(--mono)">HISTORICO_CONVERSA</code> com o texto completo do atendimento. As demais colunas complementam o contexto.
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <button class="btn" id="btnProcessar" onclick="processarLote()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Processar lote
+          </button>
+          <span style="font-size:12px;font-family:var(--mono);color:var(--text-muted)">~20-40s por atendimento</span>
+        </div>
+        <div class="error-box" id="errorLote"></div>
+      </div>
+
+      <!-- Progress lote -->
+      <div class="progress-wrap" id="progressLote">
+        <div class="progress-label">
+          <span id="progressLoteLabel">Processando…</span>
+          <span id="progressLotePct">–</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFillLote"></div></div>
+        <div class="lote-log" id="loteLog"></div>
+      </div>
+
+      <div class="result-card card" id="resultLote" style="display:none;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div style="width:36px;height:36px;background:rgba(52,211,153,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:500;">Lote processado com sucesso</div>
+            <div style="font-size:12px;color:var(--text-muted);font-family:var(--mono);" id="loteResumo"></div>
+          </div>
+        </div>
+        <button class="btn" id="btnBaixarLote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Baixar planilha processada (.xlsx)
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    China Gate Importações · Monitoria Comercial IA · v1.0
+  </div>
+</footer>
+
+<script>
+let resultadoAtual = null;
+let loteBlob = null;
+
+// Verifica status da API
+async function checkStatus() {
+  try {
+    const r = await fetch('/api/status');
+    const d = await r.json();
+    const dot = document.getElementById('statusDot');
+    const txt = document.getElementById('statusText');
+    if (d.api_configurada) {
+      dot.className = 'dot ok';
+      txt.textContent = 'API conectada';
+    } else {
+      dot.className = 'dot err';
+      txt.textContent = 'API não configurada';
+    }
+  } catch {
+    document.getElementById('statusDot').className = 'dot err';
+    document.getElementById('statusText').textContent = 'servidor offline';
+  }
+}
+checkStatus();
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+function onFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const sel = document.getElementById('fileSelected');
+  sel.textContent = '✓ ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+  sel.style.display = 'block';
+}
+
+// Drag & drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    document.getElementById('fileInput').files = e.dataTransfer.files;
+    onFileSelect({ target: { files: [file] } });
+  }
+});
+
+// Animação de progresso falso para individual
+function startFakeProgress(fillId, wrapId) {
+  document.getElementById(wrapId).style.display = 'block';
+  const fill = document.getElementById(fillId);
+  let pct = 0;
+  return setInterval(() => {
+    if (pct < 85) { pct += Math.random() * 8; fill.style.width = Math.min(pct, 85) + '%'; }
+  }, 600);
+}
+
+function stopProgress(fillId, wrapId, interval) {
+  clearInterval(interval);
+  const fill = document.getElementById(fillId);
+  fill.style.width = '100%';
+  setTimeout(() => { document.getElementById(wrapId).style.display = 'none'; fill.style.width = '0%'; }, 800);
+}
+
+async function analisarTexto() {
+  const conversa = document.getElementById('conversaTexto').value.trim();
+  const semanas = document.getElementById('semanas').value.trim();
+  const avaliador = document.getElementById('avaliador').value.trim();
+  const errBox = document.getElementById('errorIndividual');
+
+  errBox.style.display = 'none';
+  if (!conversa) { errBox.textContent = 'Cole o histórico da conversa antes de analisar.'; errBox.style.display = 'block'; return; }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = 'Analisando…';
+
+  const interval = startFakeProgress('progressFillInd', 'progressIndividual');
+
+  try {
+    const r = await fetch('/api/analisar-texto', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ conversa, semanas, avaliador })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.erro || 'Erro desconhecido');
+    stopProgress('progressFillInd', 'progressIndividual', interval);
+    resultadoAtual = data;
+    renderResultadoIndividual(data);
+  } catch (err) {
+    stopProgress('progressFillInd', 'progressIndividual', interval);
+    errBox.textContent = 'Erro: ' + err.message;
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> Analisar com IA';
+  }
+}
+
+function renderResultadoIndividual(d) {
+  const nota = d.nota || 0;
+  const numEl = document.getElementById('notaNum');
+  const classEl = document.getElementById('notaClass');
+  const badgeEl = document.getElementById('badgeClassif');
+
+  numEl.textContent = nota;
+  numEl.className = 'nota-num ' + (nota >= 75 ? 'excelente' : nota >= 60 ? 'regular' : 'abaixo');
+
+  const classif = nota >= 75 ? 'Excelente' : nota >= 60 ? 'Regular' : 'Abaixo do padrão';
+  classEl.textContent = classif;
+  badgeEl.textContent = classif;
+  badgeEl.className = 'badge ' + (nota >= 75 ? 'badge-green' : nota >= 60 ? 'badge-amber' : 'badge-red');
+
+  // Campos principais
+  const campos = [
+    ['Ticket', d.ticket], ['Cliente', d.nome_cliente],
+    ['Consultor', d.nome_consultor], ['Venda', d.venda_realizada],
+    ['Proposta', d.proposta_servico], ['Proposta correta?', d.proposta_correta],
+    ['Qualificação completa?', d.qualificacao_correta], ['Perguntou produto?', d.perguntou_produto],
+    ['Perguntou investimento?', d.perguntou_investimento], ['Perguntou empresa?', d.perguntou_empresa],
+    ['Perguntou motivo?', d.perguntou_motivo], ['Produto', d.produto_importar],
+    ['Investimento', d.valor_investimento], ['Conversão data correta?', d.conversao_data_correta],
+    ['Atividades SF?', d.atividades_abertas_sf], ['Infos SF ok?', d.infos_basicas_sf],
+  ];
+  const grid = document.getElementById('fieldsGrid');
+  grid.innerHTML = campos.map(([k, v]) => {
+    const cls = v === 'Sim' ? 'sim' : v === 'Não' ? 'nao' : '';
+    return `<div class="field-item"><div class="field-key">${k}</div><div class="field-val ${cls}">${v || '–'}</div></div>`;
+  }).join('');
+
+  // Deduções
+  const ded = d.deducoes_detalhadas || {};
+  const nomes = {
+    investimento_nao_obtido: 'Investimento não obtido antes da proposta',
+    produto_nao_obtido: 'Produto não obtido antes da proposta',
+    conversao_data_errada: 'Conversão fora da data correta (SF)',
+    atividades_nao_abertas: 'Atividades não abertas no SF',
+    proposta_incorreta: 'Proposta de serviço incorreta',
+    desqualificacao_incorreta: 'Desqualificação incorreta no SF',
+    motivo_importar_nao_perguntado: 'Motivo para importar não perguntado',
+    empresa_nao_perguntada: 'Empresa não perguntada',
+    forma_pagamento_nao_confirmada: 'Forma de pagamento não confirmada',
+    link_nao_enviado: 'Link de pagamento não enviado',
+    msg_fechamento_nao_enviada: 'Mensagem de fechamento não enviada',
+    tempo_primeira_resposta: 'Tempo de primeira resposta',
+    tempo_entre_mensagens: 'Tempo entre mensagens',
+    contato_fora_canal: 'Contato fora dos canais oficiais'
+  };
+  const dedList = document.getElementById('deducoesList');
+  dedList.innerHTML = Object.entries(nomes).map(([k, label]) => {
+    const val = ded[k] || 0;
+    return `<div class="deducao-item">
+      <span class="deducao-label">${label}</span>
+      <span class="deducao-val ${val === 0 ? 'zero' : 'neg'}">${val === 0 ? '–' : '-' + val}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('avaliacaoBox').textContent = d.avaliacao_qualitativa || '–';
+
+  const resultEl = document.getElementById('resultIndividual');
+  resultEl.style.display = 'block';
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function limparIndividual() {
+  document.getElementById('conversaTexto').value = '';
+  document.getElementById('resultIndividual').style.display = 'none';
+  document.getElementById('errorIndividual').style.display = 'none';
+  resultadoAtual = null;
+}
+
+function baixarResultadoIndividual() {
+  if (!resultadoAtual) return;
+  // Chama o servidor para gerar xlsx de um resultado
+  fetch('/api/exportar-individual', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(resultadoAtual)
+  }).then(r => r.blob()).then(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'monitoria_' + (resultadoAtual.ticket || 'resultado') + '.xlsx';
+    a.click();
+    URL.revokeObjectURL(url);
+  }).catch(err => alert('Erro ao baixar: ' + err.message));
+}
+
+async function processarLote() {
+  const fileInput = document.getElementById('fileInput');
+  const semanas = document.getElementById('semanasLote').value.trim();
+  const avaliador = document.getElementById('avaliadorLote').value.trim();
+  const errBox = document.getElementById('errorLote');
+
+  errBox.style.display = 'none';
+  if (!fileInput.files[0]) { errBox.textContent = 'Selecione um arquivo antes de processar.'; errBox.style.display = 'block'; return; }
+
+  const btn = document.getElementById('btnProcessar');
+  btn.disabled = true;
+  btn.textContent = 'Processando…';
+  document.getElementById('resultLote').style.display = 'none';
+  document.getElementById('progressLote').style.display = 'block';
+  document.getElementById('loteLog').style.display = 'block';
+  document.getElementById('loteLog').innerHTML = '';
+  document.getElementById('progressFillLote').style.width = '5%';
+
+  const formData = new FormData();
+  formData.append('planilha', fileInput.files[0]);
+  formData.append('semanas', semanas);
+  formData.append('avaliador', avaliador);
+
+  // Log de progresso simulado
+  const logEl = document.getElementById('loteLog');
+  const labelEl = document.getElementById('progressLoteLabel');
+  const pctEl = document.getElementById('progressLotePct');
+
+  // Animação de progresso fake para lote
+  let fakePct = 5;
+  const fakeInterval = setInterval(() => {
+    if (fakePct < 90) {
+      fakePct += 1.5;
+      document.getElementById('progressFillLote').style.width = fakePct + '%';
+      pctEl.textContent = Math.round(fakePct) + '%';
+    }
+  }, 1500);
+
+  const logMsg = (msg, cls) => {
+    const d = document.createElement('div');
+    d.className = 'log-line ' + (cls || '');
+    d.textContent = msg;
+    logEl.appendChild(d);
+    logEl.scrollTop = logEl.scrollHeight;
+  };
+
+  logMsg('Enviando planilha para processamento…');
+
+  try {
+    const r = await fetch('/api/processar', { method: 'POST', body: formData });
+    clearInterval(fakeInterval);
+
+    if (!r.ok) {
+      const err = await r.json();
+      throw new Error(err.erro || 'Erro no servidor');
+    }
+
+    const total = r.headers.get('X-Total-Processados') || '?';
+    const erros = r.headers.get('X-Erros') || '0';
+    logMsg(`✓ ${total} atendimentos processados (${erros} com erro)`, 'ok');
+
+    document.getElementById('progressFillLote').style.width = '100%';
+    pctEl.textContent = '100%';
+    labelEl.textContent = 'Concluído!';
+
+    loteBlob = await r.blob();
+
+    document.getElementById('loteResumo').textContent = `${total} atendimentos · ${erros} erros`;
+    document.getElementById('resultLote').style.display = 'block';
+
+    document.getElementById('btnBaixarLote').onclick = () => {
+      const url = URL.createObjectURL(loteBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'monitorias_processadas_' + Date.now() + '.xlsx';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    setTimeout(() => { document.getElementById('progressLote').style.display = 'none'; }, 2000);
+
+  } catch (err) {
+    clearInterval(fakeInterval);
+    document.getElementById('progressLote').style.display = 'none';
+    logMsg('Erro: ' + err.message, 'err');
+    errBox.textContent = 'Erro: ' + err.message;
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Processar lote';
+  }
+}
+</script>
+
+</body>
+</html>
